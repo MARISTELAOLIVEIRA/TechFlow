@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loja - TechFlow</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="neural-network" id="neuralNetwork"></div>
+    
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="/">
+                    <i class="fas fa-microchip logo-icon"></i>
+                    <span class="logo-text">TechFlow</span>
+                </a>
+            </div>
+            <div class="nav-menu">
+                <a href="/loja" class="nav-link active">Loja</a>
+                <a href="/meus-pedidos" class="nav-link">Meus Pedidos</a>
+                <a href="/carrinho" class="nav-link">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-badge" id="cartBadge">0</span>
+                </a>
+                <a href="/logout" class="btn btn-outline">Sair</a>
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <section class="loja-section">
+        <div class="container">
+            <h1 class="page-title">
+                Nossa <span class="gradient-text">Loja</span>
+            </h1>
+
+            <div class="filters">
+                <button class="filter-btn active" data-filter="all">
+                    <i class="fas fa-th"></i> Todos
+                </button>
+                <button class="filter-btn" data-filter="hardware">
+                    <i class="fas fa-microchip"></i> Hardware
+                </button>
+                <button class="filter-btn" data-filter="software">
+                    <i class="fas fa-laptop-code"></i> Software
+                </button>
+                <button class="filter-btn" data-filter="impressao3d">
+                    <i class="fas fa-cube"></i> Impressão 3D
+                </button>
+                <button class="filter-btn" data-filter="drone">
+                    <i class="fas fa-helicopter"></i> Drones
+                </button>
+            </div>
+
+            <div class="produtos-grid" id="produtosGrid">
+                <!-- Produtos serão carregados aqui -->
+            </div>
+        </div>
+    </section>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/loja.js') }}"></script>
+</body>
+</html>
