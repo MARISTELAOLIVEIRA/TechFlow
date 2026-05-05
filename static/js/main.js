@@ -18,6 +18,9 @@ if (themeToggle) {
         html.setAttribute('data-theme', newTheme);
         localStorage.setItem('theme', newTheme);
         updateThemeIcon(newTheme);
+        
+        // Anunciar mudança para leitores de tela
+        announceToScreenReader(`Tema ${newTheme === 'dark' ? 'escuro' : 'claro'} ativado`);
     });
 }
 
@@ -25,6 +28,11 @@ function updateThemeIcon(theme) {
     if (themeToggle) {
         const icon = themeToggle.querySelector('i');
         icon.className = theme === 'light' ? 'fas fa-moon' : 'fas fa-sun';
+        
+        // Atualizar aria-label
+        themeToggle.setAttribute('aria-label', 
+            theme === 'light' ? 'Ativar tema escuro' : 'Ativar tema claro'
+        );
     }
 }
 
@@ -233,11 +241,52 @@ function showMessage(message, type = 'success') {
         messageDiv.className = `message ${type}`;
         messageDiv.style.display = 'block';
         
+        // Anunciar para leitores de tela
+        announceToScreenReader(message);
+        
         setTimeout(() => {
             messageDiv.style.display = 'none';
         }, 5000);
     }
 }
+
+// ========================================
+// ACESSIBILIDADE - ANÚNCIOS PARA LEITORES DE TELA
+// ========================================
+
+function announceToScreenReader(message) {
+    // Cria ou usa região de anúncio existente
+    let announcer = document.getElementById('screen-reader-announcer');
+    
+    if (!announcer) {
+        announcer = document.createElement('div');
+        announcer.id = 'screen-reader-announcer';
+        announcer.setAttribute('role', 'status');
+        announcer.setAttribute('aria-live', 'polite');
+        announcer.setAttribute('aria-atomic', 'true');
+        announcer.className = 'sr-only';
+        document.body.appendChild(announcer);
+    }
+    
+    // Limpa e anuncia nova mensagem
+    announcer.textContent = '';
+    setTimeout(() => {
+        announcer.textContent = message;
+    }, 100);
+}
+
+// ========================================
+// NAVEGAÇÃO POR TECLADO
+// ========================================
+
+// Adicionar suporte para navegação por teclado em botões
+document.addEventListener('keydown', (e) => {
+    // Enter ou Espaço em botões sem tipo definido
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('btn')) {
+        e.preventDefault();
+        e.target.click();
+    }
+});
 
 // ========================================
 // BADGE DO CARRINHO
@@ -251,6 +300,9 @@ function updateCartBadge() {
     badges.forEach(badge => {
         badge.textContent = totalItems;
         badge.style.display = totalItems > 0 ? 'flex' : 'none';
+        
+        // Atualizar aria-label para leitores de tela
+        badge.setAttribute('aria-label', `${totalItems} ${totalItems === 1 ? 'item' : 'itens'} no carrinho`);
     });
 }
 

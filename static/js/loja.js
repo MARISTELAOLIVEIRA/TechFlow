@@ -19,13 +19,14 @@ function exibirProdutos(produtos) {
     if (!grid) return;
     
     if (produtos.length === 0) {
-        grid.innerHTML = '<p style="text-align: center; grid-column: 1/-1;">Nenhum produto encontrado.</p>';
+        grid.innerHTML = '<p style="text-align: center; grid-column: 1/-1;" role="status">Nenhum produto encontrado.</p>';
+        announceToScreenReader('Nenhum produto encontrado');
         return;
     }
     
     grid.innerHTML = produtos.map(produto => `
-        <div class="produto-card" data-categoria="${produto.categoria}">
-            <div class="produto-imagem">
+        <div class="produto-card" data-categoria="${produto.categoria}" role="listitem">
+            <div class="produto-imagem" aria-hidden="true">
                 <i class="${getCategoriaIcon(produto.categoria)}"></i>
             </div>
             <div class="produto-info">
@@ -33,14 +34,18 @@ function exibirProdutos(produtos) {
                 <h3 class="produto-nome">${produto.nome}</h3>
                 <p class="produto-descricao">${produto.descricao}</p>
                 <div class="produto-footer">
-                    <span class="produto-preco">${formatCurrency(produto.preco)}</span>
-                    <button class="btn-adicionar" onclick="adicionarAoCarrinho(${produto.id})">
-                        <i class="fas fa-cart-plus"></i>
+                    <span class="produto-preco" aria-label="Pre\u00e7o: ${formatCurrency(produto.preco)}">${formatCurrency(produto.preco)}</span>
+                    <button class="btn-adicionar" onclick="adicionarAoCarrinho(${produto.id})" aria-label="Adicionar ${produto.nome} ao carrinho">
+                        <i class="fas fa-cart-plus" aria-hidden="true"></i>
+                        <span class="sr-only">Adicionar ao carrinho</span>
                     </button>
                 </div>
             </div>
         </div>
     `).join('');
+    
+    // Anunciar quantidade de produtos
+    announceToScreenReader(`${produtos.length} ${produtos.length === 1 ? 'produto encontrado' : 'produtos encontrados'}`);
 }
 
 function getCategoriaIcon(categoria) {
@@ -71,11 +76,16 @@ const filterBtns = document.querySelectorAll('.filter-btn');
 filterBtns.forEach(btn => {
     btn.addEventListener('click', () => {
         // Atualizar botão ativo
-        filterBtns.forEach(b => b.classList.remove('active'));
+        filterBtns.forEach(b => {
+            b.classList.remove('active');
+            b.setAttribute('aria-pressed', 'false');
+        });
         btn.classList.add('active');
+        btn.setAttribute('aria-pressed', 'true');
         
         // Filtrar produtos
         const filter = btn.getAttribute('data-filter');
+        const filterLabel = btn.textContent.trim();
         
         if (filter === 'all') {
             exibirProdutos(todosOsProdutos);
@@ -83,6 +93,9 @@ filterBtns.forEach(btn => {
             const produtosFiltrados = todosOsProdutos.filter(p => p.categoria === filter);
             exibirProdutos(produtosFiltrados);
         }
+        
+        // Anunciar filtro aplicado
+        announceToScreenReader(`Filtro aplicado: ${filterLabel}`);
     });
 });
 
@@ -114,8 +127,9 @@ function adicionarAoCarrinho(produtoId) {
     localStorage.setItem('cart', JSON.stringify(cart));
     updateCartBadge();
     
-    // Feedback visual
-    showMessage('Produto adicionado ao carrinho!', 'success');
+    // Feedback visual e para leitores de tela
+    showMessage(`${produto.nome} adicionado ao carrinho!`, 'success');
+    announceToScreenReader(`${produto.nome} adicionado ao carrinho. Total de itens: ${cart.reduce((sum, item) => sum + item.quantidade, 0)}`);
 }
 
 // Carregar produtos ao iniciar
